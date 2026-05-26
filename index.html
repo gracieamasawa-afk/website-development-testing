@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shan Shan's FriendQuiz</title>
+</head>
+<body style="font-family: Arial, sans-serif; background: #ffffff; color: #000000; padding: 20px;">
+
+    <div id="step1">
+        <h1>SHAN SHAN'S FRIENDQUIZ</h1>
+        <p>How well do you know me?</p>
+        <hr>
+
+        <h2>START CHALLENGE</h2>
+        <p>Enter your nickname</p>
+        <input type="text" id="nickname" placeholder="Your nickname here..." style="padding: 8px; width: 250px;">
+        <br><br>
+        <button onclick="startQuiz()" style="padding: 8px 16px; background: #ddd; border: 1px solid #999; cursor: pointer;">
+            ENTER ARENA
+        </button>
+
+        <div style="margin-top: 20px; padding: 10px; border: 1px solid #ccc;">
+            <h3>HOW TO PLAY</h3>
+            <ol>
+                <li>Enter your nickname</li>
+                <li>Answer all questions about me</li>
+                <li>See your rank on the Leaderboard</li>
+            </ol>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <button onclick="createNewQuiz()" style="background: none; border: none; color: blue; text-decoration: underline; cursor: pointer;">
+                Create Your Own FriendQuiz
+            </button>
+        </div>
+    </div>
+
+
+    <div id="step2" style="display: none;">
+        <h2>QUIZ TIME</h2>
+        <p>QUESTION <span id="qNum">1</span>/<span id="qTotal">5</span></p>
+        <hr>
+
+        <p id="questionText" style="font-size: 18px; font-weight: bold;">What is my favorite color?</p>
+
+        <div id="optionsBox" style="margin: 15px 0;">
+            <button class="option-btn" onclick="selectOption(this, 0)" style="display: block; width: 300px; text-align: left; padding: 8px; margin: 5px 0; border: 1px solid #999; background: #eee; cursor: pointer;">
+                ❤️ Red
+            </button>
+            <button class="option-btn" onclick="selectOption(this, 1)" style="display: block; width: 300px; text-align: left; padding: 8px; margin: 5px 0; border: 1px solid #999; background: #eee; cursor: pointer;">
+                💙 Blue
+            </button>
+            <button class="option-btn" onclick="selectOption(this, 2)" style="display: block; width: 300px; text-align: left; padding: 8px; margin: 5px 0; border: 1px solid #999; background: #eee; cursor: pointer;">
+                💜 Purple
+            </button>
+            <button class="option-btn" onclick="selectOption(this, 3)" style="display: block; width: 300px; text-align: left; padding: 8px; margin: 5px 0; border: 1px solid #999; background: #eee; cursor: pointer;">
+                💛 Yellow
+            </button>
+        </div>
+
+        <button onclick="nextQuestion()" id="nextBtn" disabled style="padding: 8px 16px; background: #ccc; border: 1px solid #999; cursor: not-allowed;">
+            NEXT
+        </button>
+    </div>
+
+
+    <div id="step3" style="display: none;">
+        <h2>YOUR SCORE</h2>
+        <p style="font-size: 24px; font-weight: bold;"><span id="finalScore">4/5</span></p>
+        <p id="resultText" style="font-size: 18px;">Wow! You know me so well</p>
+        <hr>
+
+        <h3>FRIENDBOARD</h3>
+        <div id="leaderboard" style="margin: 10px 0; padding: 10px; border: 1px solid #ccc; min-height: 80px;"></div>
+
+        <button onclick="restartQuiz()" style="padding: 8px 16px; margin-right: 10px; background: #ddd; border: 1px solid #999; cursor: pointer;">
+            PLAY AGAIN
+        </button>
+        <button onclick="shareQuiz()" style="padding: 8px 16px; background: #ddd; border: 1px solid #999; cursor: pointer;">
+            SHARE LINK
+        </button>
+    </div>
+
+
+    <div id="createModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); padding: 20px;">
+        <div style="background: white; padding: 20px; max-width: 400px; margin: 0 auto; border: 1px solid #000;">
+            <h2>CREATE YOUR QUIZ</h2>
+
+            <label>Quiz Title</label><br>
+            <input type="text" id="newTitle" placeholder="e.g. My Quiz" style="width: 100%; padding: 8px; margin: 8px 0; border: 1px solid #999;"><br>
+
+            <div id="questionsInput"></div>
+
+            <button onclick="addQuestionInput()" style="padding: 6px 12px; margin: 8px 0; border: 1px solid #999; background: #eee; cursor: pointer;">
+                + ADD NEW QUESTION
+            </button>
+            <br>
+            <button onclick="saveNewQuiz()" style="padding: 8px 16px; background: #ddd; border: 1px solid #999; cursor: pointer;">
+                GENERATE LINK
+            </button>
+            <button onclick="closeModal()" style="padding: 8px 16px; margin-left: 8px; background: #ddd; border: 1px solid #999; cursor: pointer;">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <p style="margin-top: 30px; font-size: 12px; color: #666;">© 2026 FriendQuiz</p>
+
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        let quizId = urlParams.get('id') || 'default';
+
+        let quizData = {
+            title: "Shan Shan's FriendQuiz",
+            questions: [
+                { question: "What is my favorite color?", options: ["❤️ Red", "💙 Blue", "💜 Purple", "💛 Yellow"], correct: 2 },
+                { question: "When is my birthday?", options: ["Jan 1", "May 26", "Aug 15", "Dec 31"], correct: 1 },
+                { question: "What food do I love most?", options: ["🍕 Pizza", "🍔 Burger", "🍜 Noodles", "🍚 Rice"], correct: 3 },
+                { question: "What is my hobby?", options: ["🎮 Gaming", "📖 Reading", "🎵 Music", "🏃‍♂️ Sports"], correct: 0 },
+                { question: "Who is my best friend?", options: ["Anna", "Mark", "Shan", "Joy"], correct: 2 }
+            ]
+        };
+
+        let currentStep = 1, currentQuestion = 0, score = 0, userName = "", selectedOption = null;
+
+        function loadQuiz() {
+            const saved = JSON.parse(localStorage.getItem('allQuizzes')) || {};
+            if (saved[quizId]) quizData = saved[quizId];
+            document.title = quizData.title;
+            document.getElementById('qTotal').textContent = quizData.questions.length;
+        }
+
+        function getLeaderboard() {
+            const all = JSON.parse(localStorage.getItem('allScores')) || {};
+            return all[quizId] || [];
+        }
+
+        function saveScore(entry) {
+            const all = JSON.parse(localStorage.getItem('allScores')) || {};
+            if (!all[quizId]) all[quizId] = [];
+            all[quizId].push(entry);
+            all[quizId].sort((a,b)=>b.score-a.score);
+            localStorage.setItem('allScores', JSON.stringify(all));
+        }
+
+        function startQuiz() {
+            userName = document.getElementById('nickname').value.trim();
+            if (!userName) return alert("Enter nickname!");
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            currentQuestion = score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizData.questions[currentQuestion];
+            document.getElementById('qNum').textContent = currentQuestion+1;
+            document.getElementById('questionText').textContent = q.question;
+            
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach((b,i)=>{
+                b.textContent = q.options[i]||`Option ${i+1}`;
+                b.style.background = '#eee';
+                b.style.border = '1px solid #999';
+            });
+            selectedOption=null;
+            const next=document.getElementById('nextBtn');
+            next.disabled=true;
+            next.style.background = '#ccc';
+        }
+
+        function selectOption(btn,i){
+            document.querySelectorAll('.option-btn').forEach(b=>b.style.background='#eee');
+            btn.style.background='#ddd';
+            selectedOption=i;
+            const next=document.getElementById('nextBtn');
+            next.disabled=false;
+            next.style.background='#ddd';
+        }
+
+        function nextQuestion(){
+            if(selectedOption === quizData.questions[currentQuestion].correct) score++;
+            currentQuestion++;
+            if(currentQuestion < quizData.questions.length) showQuestion();
+            else showResult();
+        }
+
+        function showResult(){
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'block';
+            document.getElementById('finalScore').textContent=`${score}/${quizData.questions.length}`;
+            let msg="";
+            const pct=(score/quizData.questions.length)*100;
+            if(pct===100) msg="PERFECT! BESTIE FOREVER";
+            else if(pct>=80) msg="LEGEND! YOU KNOW ME SO WELL";
+            else if(pct>=60) msg="GREAT JOB! PRETTY GOOD";
+            else if(pct>=40) msg="NOT BAD... BUT YOU CAN DO BETTER";
+            else msg="DO WE EVEN KNOW EACH OTHER?";
+            document.getElementById('resultText').textContent=msg;
+            saveScore({name:userName,score:score,total:quizData.questions.length,time:new Date().toLocaleString()});
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard(){
+            const con=document.getElementById('leaderboard');
+            con.innerHTML="";
+            getLeaderboard().forEach((e,i)=>{
+                const med=i==0?"🥇":i==1?"🥈":i==2?"🥉":"•";
+                const d=document.createElement('div');
+                d.style.padding='4px 0';
+                d.textContent=`${med} ${e.name} — ${e.score}/${e.total}`;
+                con.appendChild(d);
+            });
+        }
+
+        function restartQuiz(){
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('nickname').value="";
+        }
+
+        function shareQuiz(){
+            const link=`${window.location.origin}${window.location.pathname}?id=${quizId}`;
+            navigator.clipboard.writeText(link);
+            alert("LINK COPIED!\n"+link);
+        }
+
+        function createNewQuiz(){
+            document.getElementById('createModal').style.display='block';
+            document.getElementById('questionsInput').innerHTML='';
+            addQuestionInput();
+        }
+
+        function addQuestionInput(){
+            const idx=document.querySelectorAll('.question-group').length;
+            const d=document.createElement('div');
+            d.className="question-group";
+            d.style.padding='8px 0';
+            d.style.borderBottom='1px solid #ccc';
+            d.innerHTML=`
+                <label>Question ${idx+1}</label><br>
+                <input type="text" class="q-text" placeholder="Question text" style="width: 100%; padding: 6px; margin: 6px 0; border: 1px solid #999;"><br>
+                <div>
+                    <input type="radio" name="correct${idx}" value="0">
+                    <input type="text" class="q-option" placeholder="Option 1" style="width: 70%; padding: 6px; border: 1px solid #999;"><br>
+                    <input type="radio" name="correct${idx}" value="1">
+                    <input type="text" class="q-option" placeholder="Option 2" style="width: 70%; padding: 6px; border: 1px solid #999;"><br>
+                    <input type="radio" name="correct${idx}" value="2">
+                    <input type="text" class="q-option" placeholder="Option 3" style="width: 70%; padding: 6px; border: 1px solid #999;"><br>
+                    <input type="radio" name="correct${idx}" value="3">
+                    <input type="text" class="q-option" placeholder="Option 4" style="width: 70%; padding: 6px; border: 1px solid #999;">
+                </div>
+            `;
+            document.getElementById('questionsInput').appendChild(d);
+        }
+
+        function closeModal(){
+            document.getElementById('createModal').style.display='none';
+        }
+
+        function saveNewQuiz(){
+            const title=document.getElementById('newTitle').value.trim();
+            if(!title) return alert("Enter title!");
+            const groups=document.querySelectorAll('.question-group');
+            const newQ=[];
+            for(let i=0;i<groups.length;i++){
+                const q=groups[i].querySelector('.q-text').value.trim();
+                const opts=Array.from(groups[i].querySelectorAll('.q-option')).map(e=>e.value.trim());
+                const correct=groups[i].querySelector(`input[name="correct${i}"]:checked`);
+                if(!q||opts.some(o=>!o)||!correct) return alert(`Complete Q${i+1}`);
+                newQ.push({question:q,options:opts,correct:parseInt(correct.value)});
+            }
+            const newId=Math.random().toString(36).slice(2,10);
+            const all=JSON.parse(localStorage.getItem('allQuizzes'))||{};
+            all[newId]={title,questions:newQ};
+            localStorage.setItem('allQuizzes',JSON.stringify(all));
+            window.location.search=`?id=${newId}`;
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>
